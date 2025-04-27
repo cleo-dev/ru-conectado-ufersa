@@ -1,8 +1,11 @@
-
 export const studentData = {
   name: "João Silva",
   id: "2020010203",
-  credits: 15,
+  credits: {
+    total: 15,
+    lunch: 8,
+    dinner: 7
+  },
   photoUrl: "https://i.pravatar.cc/150?img=8",
 };
 
