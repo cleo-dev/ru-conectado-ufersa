@@ -1,7 +1,7 @@
 
 import { Card } from '@/components/ui/card';
 import type { MenuItem } from '@/types/menu';
-import { Utensils } from 'lucide-react';
+import { Utensils, Coffee, List } from 'lucide-react';
 
 interface MealDetailsProps {
   meal: MenuItem;
@@ -11,9 +11,9 @@ interface MealDetailsProps {
 const MealDetails = ({ meal, dietType }: MealDetailsProps) => {
   if (meal.mainDish === "FERIADO") {
     return (
-      <Card className="p-6 text-center">
-        <h3 className="text-xl font-semibold text-gray-600">Feriado</h3>
-        <p className="text-gray-500">Não há refeições disponíveis neste dia</p>
+      <Card className="p-6 text-center animate-fade-in">
+        <h3 className="text-xl font-semibold text-muted-foreground">Feriado</h3>
+        <p className="text-muted-foreground">Não há refeições disponíveis neste dia</p>
       </Card>
     );
   }
@@ -25,37 +25,42 @@ const MealDetails = ({ meal, dietType }: MealDetailsProps) => {
       <Card className="overflow-hidden">
         <div className="p-6">
           <div className="mb-6">
-            <div className="flex items-center gap-2 text-[#8ab84d] mb-2">
-              <Utensils size={20} />
+            <div className="flex items-center gap-2 text-primary mb-2">
+              <Utensils size={20} className="animate-bounce" />
               <p className="font-medium">Prato Principal</p>
             </div>
-            <h3 className="text-2xl font-semibold mb-2">{mainDish}</h3>
+            <h3 className="text-2xl font-semibold mb-2 text-foreground">{mainDish}</h3>
           </div>
 
           <div className="grid grid-cols-2 gap-6">
             <div>
-              <h4 className="text-[#8ab84d] font-medium mb-4">Acompanhamentos</h4>
+              <div className="flex items-center gap-2 text-primary mb-4">
+                <List size={18} className="animate-pulse" />
+                <h4 className="font-medium">Acompanhamentos</h4>
+              </div>
               <div className="space-y-2">
                 {meal.sides?.map((side, index) => (
-                  <div key={index} className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#8ab84d]"></span>
-                    <span>{side}</span>
+                  <div key={index} className="flex items-center gap-2 group">
+                    <span className="w-2 h-2 rounded-full bg-primary transition-transform group-hover:scale-125"></span>
+                    <span className="text-card-foreground">{side}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             <div>
-              <h4 className="text-[#8ab84d] font-medium mb-4">Complementos</h4>
+              <div className="flex items-center gap-2 text-primary mb-4">
+                <Coffee size={18} className="animate-bounce" />
+                <h4 className="font-medium">Complementos</h4>
+              </div>
               <div className="space-y-4">
                 <div>
-                  <p className="text-sm text-gray-500 mb-1">Bebida</p>
-                  <p>{meal.drink}</p>
+                  <p className="text-sm text-muted-foreground mb-1">Bebida</p>
+                  <p className="text-card-foreground">{meal.drink}</p>
                 </div>
-                
                 <div>
-                  <p className="text-sm text-gray-500 mb-1">Sobremesa</p>
-                  <p>{meal.dessert}</p>
+                  <p className="text-sm text-muted-foreground mb-1">Sobremesa</p>
+                  <p className="text-card-foreground">{meal.dessert}</p>
                 </div>
               </div>
             </div>

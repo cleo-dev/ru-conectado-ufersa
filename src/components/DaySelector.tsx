@@ -1,6 +1,7 @@
 
 import { format, addDays, startOfWeek } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { Calendar } from 'lucide-react';
 
 interface DaySelectorProps {
   activeDay: string;
@@ -24,12 +25,15 @@ const DaySelector = ({ activeDay, onDayChange }: DaySelectorProps) => {
         <button
           key={day.fullName}
           onClick={() => onDayChange(`${day.fullName}-Feira`)}
-          className={`px-6 py-3 rounded-xl transition-all duration-300 flex flex-col items-center min-w-[120px]
+          className={`px-6 py-3 rounded-xl transition-all duration-300 flex flex-col items-center min-w-[120px] group
             ${activeDay === `${day.fullName}-Feira`
-              ? 'bg-[#8ab84d] text-white shadow-lg scale-105'
-              : 'bg-white text-gray-700 border hover:border-[#8ab84d]'
+              ? 'bg-primary text-primary-foreground shadow-lg scale-105'
+              : 'bg-card text-card-foreground border hover:border-primary'
             }`}
         >
+          <Calendar className={`h-4 w-4 mb-1 transition-transform group-hover:rotate-12 ${
+            activeDay === `${day.fullName}-Feira` ? 'text-primary-foreground' : 'text-primary'
+          }`} />
           <span className="text-sm font-medium">{day.fullName}</span>
           <span className="text-xs opacity-75">{day.display}</span>
         </button>
