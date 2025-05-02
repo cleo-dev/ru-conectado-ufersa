@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { Eye, EyeOff, LogIn } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 const loginSchema = z.object({
   username: z.string().min(1, { message: "Nome de usuário é obrigatório" }),
@@ -22,6 +23,7 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { login } = useAuth();
   
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -35,29 +37,13 @@ const LoginPage = () => {
     setIsLoading(true);
     
     try {
-      const response = await fetch("/api/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-      
-      const result = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(result.message || "Falha na autenticação");
-      }
-      
-      // Store user data in localStorage
-      localStorage.setItem("user", JSON.stringify(result));
+      await login(data);
       
       toast({
         title: "Login realizado com sucesso!",
         description: "Redirecionando para o seu cartão RU...",
       });
       
-      // Redirect to card page
       navigate("/");
     } catch (error) {
       toast({

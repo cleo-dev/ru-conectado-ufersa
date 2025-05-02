@@ -22,11 +22,8 @@ export const login = async (credentials: LoginCredentials): Promise<UserData> =>
   // In a real integration, we would call the Java API
   // This is a mock implementation to simulate the behavior
   
-  // Call simulated API endpoint
   try {
-    // In a production environment, we would make an actual API call to the Java backend
-    // For now, we'll simulate the API response based on the Java backend's structure
-    
+    // Validate credentials (simulating Java validation)
     if (!credentials.username || !credentials.password) {
       throw new Error("Credenciais inválidas");
     }
