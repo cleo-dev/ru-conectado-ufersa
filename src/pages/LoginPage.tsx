@@ -40,7 +40,7 @@ const LoginPage = () => {
     setLoginError(null);
     
     try {
-      // Ensure both username and password are strings (not undefined)
+      // Certifica que username e password são strings (não undefined)
       const credentials = {
         username: data.username,
         password: data.password,
@@ -55,11 +55,26 @@ const LoginPage = () => {
       
       navigate("/");
     } catch (error) {
-      setLoginError(error instanceof Error ? error.message : "Credenciais inválidas ou serviço indisponível");
+      let errorMessage = "Credenciais inválidas ou serviço indisponível";
+      
+      if (error instanceof Error) {
+        errorMessage = error.message;
+        
+        // Tratamento de erros específicos da API Java
+        if (errorMessage.includes("conectividade")) {
+          errorMessage = "Erro de conectividade com o servidor. Verifique sua conexão.";
+        } else if (errorMessage.includes("não cadastrado")) {
+          errorMessage = "Usuário não cadastrado no sistema.";
+        } else if (errorMessage.includes("Senha incorreta")) {
+          errorMessage = "Senha incorreta. Tente novamente.";
+        }
+      }
+      
+      setLoginError(errorMessage);
       toast({
         variant: "destructive",
         title: "Erro no login",
-        description: error instanceof Error ? error.message : "Credenciais inválidas ou serviço indisponível",
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);
