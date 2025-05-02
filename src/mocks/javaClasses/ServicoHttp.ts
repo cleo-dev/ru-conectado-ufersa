@@ -7,31 +7,41 @@ export class ServicoHttp {
     };
 
     public async fazerRequisicaoHttpGET(url: string, cookie?: string): Promise<Response | string> {
-        if (!cookie) {
-            return fetch(url, {
-                headers: ServicoHttp.headers
-            });
-        } else {
-            const response = await fetch(url, {
-                headers: {
-                    ...ServicoHttp.headers,
-                    'Cookie': cookie
-                }
-            });
-            return await response.text();
+        try {
+            if (!cookie) {
+                return fetch(url, {
+                    headers: ServicoHttp.headers
+                });
+            } else {
+                const response = await fetch(url, {
+                    headers: {
+                        ...ServicoHttp.headers,
+                        'Cookie': cookie
+                    }
+                });
+                return await response.text();
+            }
+        } catch (error) {
+            console.error("Erro na requisição GET:", error);
+            throw error;
         }
     }
 
     public async fazerRequisicaoHttpPOST(url: string, postBody: string, cookie: string): Promise<string> {
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-                ...ServicoHttp.headers,
-                'Cookie': cookie
-            },
-            body: postBody
-        });
-        return await response.text();
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    ...ServicoHttp.headers,
+                    'Cookie': cookie
+                },
+                body: postBody
+            });
+            return await response.text();
+        } catch (error) {
+            console.error("Erro na requisição POST:", error);
+            throw error;
+        }
     }
 
     public static shutdown(): void {

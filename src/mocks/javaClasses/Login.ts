@@ -23,17 +23,49 @@ export class Login {
             // 2) Autenticar usuário
             await this.autenticarUsuario(credenciais, cookie);
             
-            // 3) Carregar dados (simplificado para o mock)
-            // Aqui utilizaríamos os métodos para obter as páginas de saldo e perfil
+            // 3) Carregar dados (páginas de saldo e perfil)
+            const paginaSaldo = await this.obterPaginaSaldoCartaoRU(cookie);
+            const paginaPerfil = await this.obterPaginaPerfilUsuario(cookie);
             
-            // Para fins desta implementação, retornaremos dados simulados
+            // 4) Extrair informações das páginas
+            const nomeCompleto = this.extrairCampo(ColecaoRegex.NOME_COMPLETO, paginaSaldo, "NOME COMPLETO");
+            const matricula = this.extrairCampo(ColecaoRegex.MATRICULA, paginaPerfil, "MATRÍCULA").replace(" ", "");
+            const tipoVinculo = this.extrairCampo(ColecaoRegex.TIPO_DE_VINCULO, paginaSaldo, "TIPO DE VÍNCULO");
+            const situacao = this.extrairCampo(ColecaoRegex.SITUACAO, paginaSaldo, "SITUAÇÃO DO VÍNCULO");
+            const codigoCarteira = this.extrairCampo(ColecaoRegex.CODIGO, paginaSaldo, "CÓDIGO DA CARTEIRA");
+            const saldoStr = this.extrairCampo(ColecaoRegex.SALDO, paginaSaldo, "SALDO");
+            const saldo = parseInt(saldoStr, 10);
+            const strQRCode = this.extrairCampo(ColecaoRegex.STRING_QRCODE, paginaSaldo, "QRCODE");
+            const urlFoto = this.extrairCampo(ColecaoRegex.FOTO_DE_PERFIL, paginaPerfil, "URL DA FOTO");
+            
+            // 5) Retornar dados do usuário
             return {
                 sucesso: true,
-                mensagem: "Login realizado com sucesso"
+                nomeCompleto,
+                matricula,
+                tipoDeVinculo: tipoVinculo,
+                situacaoDoVinculo: situacao,
+                urlFoto,
+                codigoCarteira,
+                saldo,
+                strQRCode,
+                historicoTransacoes: []
             };
         } catch (erro) {
             throw erro;
         }
+    }
+
+    /**
+     * Extrai um campo do HTML usando regex
+     */
+    private extrairCampo(regex: string, html: string, nomeCampo: string): string {
+        const regex_obj = new RegExp(regex);
+        const match = regex_obj.exec(html);
+        if (!match || !match[1]) {
+            throw new Error(`Campo ${nomeCampo} não encontrado na página!`);
+        }
+        return match[1].trim();
     }
 
     /**
@@ -70,7 +102,8 @@ export class Login {
             );
             
             // Validação de erro de login usando regex
-            const errorMatch = new RegExp(ColecaoRegex.USUARIO_SENHA_INVALIDO).exec(body);
+            const regex = new RegExp(ColecaoRegex.USUARIO_SENHA_INVALIDO);
+            const errorMatch = regex.exec(body);
             if (errorMatch) {
                 throw new Error("Usuário e/ou senha inválidos");
             }
@@ -78,6 +111,45 @@ export class Login {
             if (e instanceof Error) {
                 throw e;  // Repassa o erro se já for uma instância de Error
             }
+            throw new Error("Erro de conectividade");
+        }
+    }
+
+    /**
+     * Método para obter página de saldo do cartão RU
+     */
+    private async obterPaginaSaldoCartaoRU(cookie: string): Promise<string> {
+        try {
+            const body = await this.servicoHttp.fazerRequisicaoHttpPOST(
+                Endpoints.SALDO_RU_SIPAC,
+                "formmenuadm=formmenuadm&jscook_action=" +
+                "formmenuadm_menuaaluno_menu%3AA%5D%23%7BsaldoCartao.iniciar%7D" +
+                "&javax.faces.ViewState=j_id1",
+                cookie
+            );
+            
+            const regex = new RegExp(ColecaoRegex.USUARIO_SEM_CADASTRO_RU);
+            const errorMatch = regex.exec(body);
+            if (errorMatch) {
+                throw new Error("Você não possui um cartão do restaurante");
+            }
+            return body;
+        } catch (e) {
+            if (e instanceof Error) {
+                throw e;
+            }
+            throw new Error("Erro de conectividade");
+        }
+    }
+
+    /**
+     * Método para obter página de perfil do usuário
+     */
+    private async obterPaginaPerfilUsuario(cookie: string): Promise<string> {
+        try {
+            return await this.servicoHttp.fazerRequisicaoHttpGET(
+                Endpoints.PORTAL_DO_ALUNO_SIPAC, cookie) as string;
+        } catch (e) {
             throw new Error("Erro de conectividade");
         }
     }

@@ -1,5 +1,6 @@
 
 import { toast } from "sonner";
+import { loginRealUser } from "../api/loginApi";
 
 interface LoginCredentials {
   username: string;
@@ -23,21 +24,8 @@ interface UserData {
  */
 export const login = async (credentials: LoginCredentials): Promise<UserData> => {
   try {
-    // Em um ambiente real, este seria um endpoint real da API Java
-    const response = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(credentials),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message || "Falha na autenticação");
-    }
-
-    const userData = await response.json();
+    // Usa o loginRealUser para autenticar diretamente no SIPAC/SIGAA
+    const userData = await loginRealUser(credentials);
     
     // Armazena os dados do usuário no localStorage para persistência de sessão
     localStorage.setItem("user", JSON.stringify(userData));

@@ -83,7 +83,7 @@ const LoginPage = () => {
 
   return (
     <div className="min-h-screen bg-ru-lightGray flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8 animate-fade-in">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-primary mb-2">Restaurante Universitário</h1>
           <p className="text-muted-foreground">Faça login com suas credenciais do SIGAA</p>
@@ -154,11 +154,8 @@ const LoginPage = () => {
           </form>
         </Form>
         
-        <div className="mt-6 text-xs text-center text-gray-500">
-          <p>Usuários para teste:</p>
-          <p className="font-mono">admin / admin</p>
-          <p className="font-mono">aluno / aluno</p>
-          <p className="font-mono">professor / professor</p>
+        <div className="mt-6 text-center text-gray-500 text-xs">
+          <p>Utilize suas credenciais reais do SIGAA/SIPAC</p>
         </div>
       </div>
     </div>
