@@ -6,20 +6,20 @@ export class ServicoHttp {
         'Content-Type': 'application/x-www-form-urlencoded'
     };
 
-    public async fazerRequisicaoHttpGET(url: string): Promise<Response> {
-        return fetch(url, {
-            headers: ServicoHttp.headers
-        });
-    }
-
-    public async fazerRequisicaoHttpGET(url: string, cookie: string): Promise<string> {
-        const response = await fetch(url, {
-            headers: {
-                ...ServicoHttp.headers,
-                'Cookie': cookie
-            }
-        });
-        return await response.text();
+    public async fazerRequisicaoHttpGET(url: string, cookie?: string): Promise<Response | string> {
+        if (!cookie) {
+            return fetch(url, {
+                headers: ServicoHttp.headers
+            });
+        } else {
+            const response = await fetch(url, {
+                headers: {
+                    ...ServicoHttp.headers,
+                    'Cookie': cookie
+                }
+            });
+            return await response.text();
+        }
     }
 
     public async fazerRequisicaoHttpPOST(url: string, postBody: string, cookie: string): Promise<string> {

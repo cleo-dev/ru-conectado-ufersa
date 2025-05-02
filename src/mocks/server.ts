@@ -1,5 +1,6 @@
 
-import { setupWorker, rest } from 'msw'
+import { http, HttpResponse } from 'msw'
+import { setupWorker } from 'msw/browser'
 
 // Importando as classes simuladas do Java
 import { ColecaoRegex } from './javaClasses/ColecaoRegex';
@@ -55,38 +56,51 @@ const usuariosValidos: Record<string, { senha: string; dados: any }> = {
 
 // Adaptando a lógica de autenticação da classe Login.java
 const handlers = [
-  rest.post('/api/auth/login', (req, res, ctx) => {
-    const { username, password } = req.body as { username: string, password: string };
+  http.post('/api/auth/login', async ({ request }) => {
+    const formData = await request.json();
+    const { username, password } = formData as { username: string, password: string };
 
     // Simulando as verificações da classe Login.java
     if (!username || !password) {
-      return res(
-        ctx.status(400),
-        ctx.json({ message: "Usuário ou senha não informados" })
+      return new HttpResponse(
+        JSON.stringify({ message: "Usuário ou senha não informados" }),
+        {
+          status: 400,
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        }
       );
     }
 
     const usuario = usuariosValidos[username];
     
     if (!usuario) {
-      return res(
-        ctx.status(401),
-        ctx.json({ message: "Usuário não cadastrado no sistema" })
+      return new HttpResponse(
+        JSON.stringify({ message: "Usuário não cadastrado no sistema" }),
+        {
+          status: 401,
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        }
       );
     }
     
     if (usuario.senha !== password) {
-      return res(
-        ctx.status(401),
-        ctx.json({ message: "Senha incorreta" })
+      return new HttpResponse(
+        JSON.stringify({ message: "Senha incorreta" }),
+        {
+          status: 401,
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        }
       );
     }
 
     // Login bem-sucedido
-    return res(
-      ctx.status(200),
-      ctx.json(usuario.dados)
-    );
+    return HttpResponse.json(usuario.dados, { status: 200 });
   }),
 ];
 
