@@ -1,97 +1,67 @@
 
-import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { studentData, transactionHistory } from '@/data/mockData';
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { LogIn } from "lucide-react";
 
 const ProfilePage = () => {
-  const [activeTab, setActiveTab] = useState('history');
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
   
   return (
-    <div className="max-w-md mx-auto p-4 pb-24">
-      <div className="flex items-center mb-6">
-        <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-primary mr-4">
-          <img 
-            src={studentData.photoUrl} 
-            alt={`Foto de ${studentData.name}`} 
-            className="w-full h-full object-cover"
-          />
+    <div className="container max-w-md mx-auto p-4 animate-fade-in">
+      <div className="text-center mb-6 pt-6">
+        <h1 className="text-2xl font-bold text-primary">Perfil do Usuário</h1>
+      </div>
+      
+      <div className="ru-card mb-6">
+        <div className="flex items-center justify-center mb-4">
+          <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-primary">
+            <img 
+              src={user?.urlFoto || "https://randomuser.me/api/portraits/lego/1.jpg"} 
+              alt="Foto de perfil" 
+              className="w-full h-full object-cover"
+            />
+          </div>
         </div>
-        <div>
-          <h2 className="text-xl font-bold">{studentData.name}</h2>
-          <p className="text-sm text-gray-500">ID: {studentData.id}</p>
+        
+        <div className="w-full space-y-4">
+          <div className="space-y-2">
+            <h2 className="text-xl font-bold text-center">{user?.nomeCompleto || "Nome do Usuário"}</h2>
+            <div className="text-sm text-gray-500 text-center">{user?.tipoDeVinculo || "Tipo de Vínculo"}</div>
+          </div>
+          
+          <div className="grid gap-4">
+            <div className="border rounded-lg p-3">
+              <div className="text-xs text-gray-500">Matrícula</div>
+              <div className="font-medium">{user?.matricula || "N/A"}</div>
+            </div>
+            
+            <div className="border rounded-lg p-3">
+              <div className="text-xs text-gray-500">Situação</div>
+              <div className="font-medium">{user?.situacaoDoVinculo || "N/A"}</div>
+            </div>
+            
+            <div className="border rounded-lg p-3">
+              <div className="text-xs text-gray-500">Código da Carteira</div>
+              <div className="font-medium">{user?.codigoCarteira || "N/A"}</div>
+            </div>
+          </div>
         </div>
       </div>
       
-      <Tabs defaultValue="history" className="w-full">
-        <TabsList className="grid grid-cols-2 mb-4">
-          <TabsTrigger value="history">Histórico</TabsTrigger>
-          <TabsTrigger value="settings">Configurações</TabsTrigger>
-        </TabsList>
-        
-        <TabsContent value="history" className="mt-0">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg">Histórico de Transações</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {transactionHistory.map((transaction) => (
-                  <div 
-                    key={transaction.id} 
-                    className="flex justify-between items-center border-b pb-2"
-                  >
-                    <div>
-                      <p className="font-medium">{transaction.type}</p>
-                      <p className="text-sm text-gray-500">{transaction.date} • {transaction.location}</p>
-                    </div>
-                    <div className={`font-bold ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {transaction.amount > 0 ? `+${transaction.amount}` : transaction.amount}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-        
-        <TabsContent value="settings" className="mt-0">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg">Configurações</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Tema do Aplicativo</label>
-                  <select className="w-full border rounded-md py-2 px-3">
-                    <option value="default">Padrão (Azul)</option>
-                    <option value="green">Verde</option>
-                    <option value="red">Vermelho</option>
-                    <option value="purple">Roxo</option>
-                  </select>
-                </div>
-                
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Foto de Perfil</label>
-                  <div className="flex items-center">
-                    <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-primary mr-4">
-                      <img 
-                        src={studentData.photoUrl} 
-                        alt="Foto atual" 
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <button className="text-primary hover:text-primary/80 text-sm font-medium">
-                      Alterar foto
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+      <Button 
+        onClick={handleLogout}
+        className="w-full gap-2"
+        variant="outline"
+      >
+        Sair <LogIn className="h-4 w-4 rotate-180" />
+      </Button>
     </div>
   );
 };
