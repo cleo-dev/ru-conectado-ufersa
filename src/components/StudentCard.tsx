@@ -6,17 +6,14 @@ import QRCode from "./QRCode";
 import { useToast } from "@/components/ui/use-toast";
 
 interface StudentCardProps {
-  name: string;
-  id: string;
-  credits: {
-    total: number;
-    lunch: number;
-    dinner: number;
-  };
-  photoUrl: string;
+  nome: string;
+  matricula: string;
+  tipoVinculo: string;
+  saldo: number;
+  strQRCode: string;
 }
 
-const StudentCard = ({ name, id, credits, photoUrl }: StudentCardProps) => {
+const StudentCard = ({ nome, matricula, tipoVinculo, saldo, strQRCode }: StudentCardProps) => {
   const { toast } = useToast();
   const [showCredits, setShowCredits] = useState(true);
   
@@ -43,35 +40,35 @@ const StudentCard = ({ name, id, credits, photoUrl }: StudentCardProps) => {
 
       <div className="w-20 h-20 rounded-full overflow-hidden mb-4 border-4 border-primary">
         <img 
-          src={photoUrl} 
-          alt={`Foto de ${name}`} 
+          src="https://randomuser.me/api/portraits/lego/1.jpg" 
+          alt={`Foto de ${nome}`} 
           className="w-full h-full object-cover"
         />
       </div>
       
-      <h2 className="text-xl font-bold text-primary mb-1">{name}</h2>
-      <p className="text-sm text-gray-500 mb-4">ID: {id}</p>
+      <h2 className="text-xl font-bold text-primary mb-1">{nome}</h2>
+      <p className="text-sm text-gray-500 mb-4">Matrícula: {matricula}</p>
       
       <div className="my-4">
-        <QRCode value={id} size={180} />
+        <QRCode value={strQRCode} size={180} />
       </div>
       
       <div className="grid grid-cols-3 gap-2 mb-4">
         <div className="bg-primary/10 rounded-lg py-2 px-3 text-center">
           <p className="text-sm text-gray-600">Total</p>
-          <p className="text-2xl font-bold text-primary">{formatCredits(credits.total)}</p>
+          <p className="text-2xl font-bold text-primary">{formatCredits(saldo)}</p>
           <p className="text-xs text-gray-600">refeições</p>
         </div>
         
         <div className="bg-primary/10 rounded-lg py-2 px-3 text-center">
           <p className="text-sm text-gray-600">Almoço</p>
-          <p className="text-2xl font-bold text-primary">{formatCredits(credits.lunch)}</p>
+          <p className="text-2xl font-bold text-primary">-</p>
           <p className="text-xs text-gray-600">refeições</p>
         </div>
         
         <div className="bg-primary/10 rounded-lg py-2 px-3 text-center">
           <p className="text-sm text-gray-600">Jantar</p>
-          <p className="text-2xl font-bold text-primary">{formatCredits(credits.dinner)}</p>
+          <p className="text-2xl font-bold text-primary">-</p>
           <p className="text-xs text-gray-600">refeições</p>
         </div>
       </div>
