@@ -42,7 +42,12 @@ export class Login {
     private async obterCookie(): Promise<string> {
         try {
             const response = await this.servicoHttp.fazerRequisicaoHttpGET(Endpoints.PAGINA_INICIAL_SIPAC);
-            // Simulação simplificada para o mock
+            
+            // Verificamos se a resposta é uma instância de Response antes de acessar headers
+            if (!(response instanceof Response)) {
+                throw new Error("Resposta inesperada ao obter cookie");
+            }
+            
             const cookies = response.headers.get('Set-Cookie');
             if (!cookies) {
                 throw new Error("Header Set-Cookie ausente");
