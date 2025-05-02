@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const loginSchema = z.object({
   username: z.string().min(1, { message: "Nome de usuário é obrigatório" }),
@@ -21,6 +22,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -35,6 +37,7 @@ const LoginPage = () => {
 
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
+    setLoginError(null);
     
     try {
       // Ensure both username and password are strings (not undefined)
@@ -52,6 +55,7 @@ const LoginPage = () => {
       
       navigate("/");
     } catch (error) {
+      setLoginError(error instanceof Error ? error.message : "Credenciais inválidas ou serviço indisponível");
       toast({
         variant: "destructive",
         title: "Erro no login",
@@ -69,6 +73,14 @@ const LoginPage = () => {
           <h1 className="text-2xl font-bold text-primary mb-2">Restaurante Universitário</h1>
           <p className="text-muted-foreground">Faça login com suas credenciais do SIGAA</p>
         </div>
+        
+        {loginError && (
+          <Alert variant="destructive" className="mb-6">
+            <AlertDescription>
+              {loginError}
+            </AlertDescription>
+          </Alert>
+        )}
         
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -126,6 +138,13 @@ const LoginPage = () => {
             </Button>
           </form>
         </Form>
+        
+        <div className="mt-6 text-xs text-center text-gray-500">
+          <p>Usuários para teste:</p>
+          <p className="font-mono">admin / admin</p>
+          <p className="font-mono">aluno / aluno</p>
+          <p className="font-mono">professor / professor</p>
+        </div>
       </div>
     </div>
   );

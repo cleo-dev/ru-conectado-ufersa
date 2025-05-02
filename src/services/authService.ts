@@ -1,5 +1,6 @@
 
 import { toast } from "sonner";
+import { simulateJavaLogin } from "./javaAPIProxy";
 
 interface LoginCredentials {
   username: string;
@@ -19,31 +20,10 @@ interface UserData {
 }
 
 export const login = async (credentials: LoginCredentials): Promise<UserData> => {
-  // In a real integration, we would call the Java API
-  // This is a mock implementation to simulate the behavior
-  
   try {
-    // Validate credentials (simulating Java validation)
-    if (!credentials.username || !credentials.password) {
-      throw new Error("Credenciais inválidas");
-    }
-    
-    // Simulate network delay
-    await new Promise(resolve => setTimeout(resolve, 800));
-    
-    // Success response with mock data
-    // In real implementation, this would come from the Java API
-    return {
-      nomeCompleto: "Estudante de Teste",
-      matricula: "202301234",
-      tipoDeVinculo: "DISCENTE",
-      situacaoDoVinculo: "ATIVO",
-      urlFoto: "https://randomuser.me/api/portraits/lego/1.jpg", 
-      codigoCarteira: "RU32156",
-      saldo: 10,
-      strQRCode: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAMAAABOo35HAAAAA1BMVEUAAACnej3aAAAASElEQVR4nO3BMQEAAADCoPVPbQdvoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOA8XFAAFeol+kAAAAAElFTkSuQmCC",
-      historicoTransacoes: []
-    };
+    // Chama nossa implementação que simula o comportamento da API Java
+    const userData = await simulateJavaLogin(credentials);
+    return userData;
   } catch (error) {
     console.error("Login error:", error);
     throw new Error(error instanceof Error ? error.message : "Falha na autenticação");
