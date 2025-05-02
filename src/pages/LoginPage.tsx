@@ -37,7 +37,13 @@ const LoginPage = () => {
     setIsLoading(true);
     
     try {
-      await login(data);
+      // Ensure both username and password are strings (not undefined)
+      const credentials = {
+        username: data.username,
+        password: data.password,
+      };
+      
+      await login(credentials);
       
       toast({
         title: "Login realizado com sucesso!",
