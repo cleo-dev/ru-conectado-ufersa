@@ -57,7 +57,7 @@ export class Login {
                 codigoCarteira,
                 saldo,
                 strQRCode,
-                historicoTransacoes: []
+                historicoTransacoes: [] // Em uma versão futura, implementar extração de histórico
             };
         } catch (erro) {
             console.error("Erro durante o processo de login:", erro);
@@ -77,13 +77,27 @@ export class Login {
      * Extrai um campo do HTML usando regex
      */
     private extrairCampo(regex: string, html: string, nomeCampo: string): string {
-        const regex_obj = new RegExp(regex);
-        const match = regex_obj.exec(html);
-        if (!match || !match[1]) {
-            console.error(`Campo ${nomeCampo} não encontrado na resposta HTML`);
-            throw new Error(`Campo ${nomeCampo} não encontrado na página!`);
+        try {
+            const regex_obj = new RegExp(regex, "i"); // Adicionando flag 'i' para case insensitive
+            const match = regex_obj.exec(html);
+            if (!match || !match[1]) {
+                console.error(`Campo ${nomeCampo} não encontrado na resposta HTML`);
+                throw new Error(`Campo ${nomeCampo} não encontrado na página!`);
+            }
+            return this.decodificarEntidadesHTML(match[1].trim());
+        } catch (error) {
+            console.error(`Erro ao extrair campo ${nomeCampo}:`, error);
+            throw new Error(`Erro ao extrair campo ${nomeCampo} da página. A estrutura do SIGAA/SIPAC pode ter mudado.`);
         }
-        return match[1].trim();
+    }
+
+    /**
+     * Decodifica entidades HTML como &amp; para & etc
+     */
+    private decodificarEntidadesHTML(texto: string): string {
+        const textarea = document.createElement('textarea');
+        textarea.innerHTML = texto;
+        return textarea.value;
     }
 
     /**
@@ -99,16 +113,16 @@ export class Login {
                 const cookies = response.headers.get('Set-Cookie');
                 if (!cookies) {
                     console.error("Header Set-Cookie ausente na resposta");
-                    throw new Error("Header Set-Cookie ausente");
+                    throw new Error("Header Set-Cookie ausente na resposta do servidor SIPAC");
                 }
                 return cookies.substring(0, cookies.indexOf(';'));
             } else {
-                console.error("Resposta inesperada ao obter cookie:", response);
-                throw new Error("Resposta inesperada ao obter cookie");
+                // Se não for uma Response, deve ser uma string (conteúdo da resposta)
+                throw new Error("Resposta inesperada ao obter cookie. Verifique o proxy.");
             }
         } catch (e) {
             console.error("Erro ao obter cookie:", e);
-            throw new Error("Erro de conectividade com o servidor SIGAA. Verifique sua conexão ou se o servidor está disponível.");
+            throw new Error("Erro de conectividade com o servidor SIPAC. Verifique sua conexão ou se o servidor está disponível.");
         }
     }
 
@@ -128,7 +142,7 @@ export class Login {
             );
             
             // Validação de erro de login usando regex
-            const regex = new RegExp(ColecaoRegex.USUARIO_SENHA_INVALIDO);
+            const regex = new RegExp(ColecaoRegex.USUARIO_SENHA_INVALIDO, "i");
             const errorMatch = regex.exec(body);
             if (errorMatch) {
                 throw new Error("Usuário e/ou senha inválidos");
@@ -138,7 +152,7 @@ export class Login {
             if (e instanceof Error) {
                 throw e;  // Repassa o erro se já for uma instância de Error
             }
-            throw new Error("Erro de conectividade com o servidor SIGAA. Tente novamente mais tarde.");
+            throw new Error("Erro de conectividade com o servidor SIPAC. Tente novamente mais tarde.");
         }
     }
 
@@ -158,7 +172,7 @@ export class Login {
                 cookie
             );
             
-            const regex = new RegExp(ColecaoRegex.USUARIO_SEM_CADASTRO_RU);
+            const regex = new RegExp(ColecaoRegex.USUARIO_SEM_CADASTRO_RU, "i");
             const errorMatch = regex.exec(body);
             if (errorMatch) {
                 throw new Error("Você não possui um cartão do restaurante");

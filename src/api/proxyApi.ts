@@ -21,13 +21,14 @@ export const proxyGet = async (url: string, headers: Record<string, string> = {}
     });
     
     if (!response.ok) {
+      console.error(`Erro HTTP: ${response.status}`);
       throw new Error(`Erro HTTP: ${response.status}`);
     }
     
     return response;
   } catch (error) {
     console.error("Erro no proxy GET:", error);
-    throw new Error("Erro de conectividade com o servidor proxy");
+    throw new Error("Erro de conectividade com o servidor proxy. Verifique se o servidor está disponível ou se há firewall bloqueando conexões.");
   }
 };
 
@@ -54,12 +55,13 @@ export const proxyPost = async (
     });
     
     if (!response.ok) {
+      console.error(`Erro HTTP: ${response.status}`);
       throw new Error(`Erro HTTP: ${response.status}`);
     }
     
     return response;
   } catch (error) {
     console.error("Erro no proxy POST:", error);
-    throw new Error("Erro de conectividade com o servidor proxy");
+    throw new Error("Erro de conectividade com o servidor proxy. Verifique se o servidor está disponível ou se há firewall bloqueando conexões.");
   }
 };
