@@ -21,7 +21,7 @@ export class Login {
             
             // 1) Obter cookie de sessão 
             const cookie = await this.obterCookie();
-            console.log("Cookie obtido com sucesso");
+            console.log("Cookie obtido com sucesso:", cookie);
             
             // 2) Autenticar usuário
             await this.autenticarUsuario(credenciais, cookie);
@@ -67,8 +67,9 @@ export class Login {
                 if (erro.message.includes("Campo") && erro.message.includes("não encontrado")) {
                     throw new Error("Erro ao extrair dados do perfil. O formato da página pode ter mudado.");
                 }
+                throw erro;
             }
-            throw erro;
+            throw new Error("Erro ao realizar login. Tente novamente mais tarde.");
         }
     }
 
@@ -79,6 +80,7 @@ export class Login {
         const regex_obj = new RegExp(regex);
         const match = regex_obj.exec(html);
         if (!match || !match[1]) {
+            console.error(`Campo ${nomeCampo} não encontrado na resposta HTML`);
             throw new Error(`Campo ${nomeCampo} não encontrado na página!`);
         }
         return match[1].trim();
@@ -93,20 +95,20 @@ export class Login {
             const response = await this.servicoHttp.fazerRequisicaoHttpGET(Endpoints.PAGINA_INICIAL_SIPAC);
             
             // Verificamos se a resposta é uma instância de Response antes de acessar headers
-            if (!(response instanceof Response)) {
-                console.error("Resposta não é do tipo Response:", response);
+            if (response instanceof Response) {
+                const cookies = response.headers.get('Set-Cookie');
+                if (!cookies) {
+                    console.error("Header Set-Cookie ausente na resposta");
+                    throw new Error("Header Set-Cookie ausente");
+                }
+                return cookies.substring(0, cookies.indexOf(';'));
+            } else {
+                console.error("Resposta inesperada ao obter cookie:", response);
                 throw new Error("Resposta inesperada ao obter cookie");
             }
-            
-            const cookies = response.headers.get('Set-Cookie');
-            if (!cookies) {
-                console.error("Header Set-Cookie ausente na resposta");
-                throw new Error("Header Set-Cookie ausente");
-            }
-            return cookies.substring(0, cookies.indexOf(';'));
         } catch (e) {
             console.error("Erro ao obter cookie:", e);
-            throw new Error("Erro de conectividade com o servidor. Verifique sua conexão ou se o servidor SIPAC está disponível.");
+            throw new Error("Erro de conectividade com o servidor SIGAA. Verifique sua conexão ou se o servidor está disponível.");
         }
     }
 
@@ -116,9 +118,12 @@ export class Login {
     private async autenticarUsuario(credenciais: Credenciais, cookie: string): Promise<void> {
         try {
             console.log("Tentando autenticar usuário...");
+            const postData = `width=1920&height=1080&login=${encodeURIComponent(credenciais.usuario)}&senha=${encodeURIComponent(credenciais.senha)}`;
+            console.log("Enviando dados para autenticação:", Endpoints.LOGON_SIPAC + cookie.toLowerCase());
+            
             const body = await this.servicoHttp.fazerRequisicaoHttpPOST(
                 Endpoints.LOGON_SIPAC + cookie.toLowerCase(),
-                `width=1920&height=1080&login=${credenciais.usuario}&senha=${credenciais.senha}`,
+                postData,
                 cookie
             );
             
@@ -129,10 +134,11 @@ export class Login {
                 throw new Error("Usuário e/ou senha inválidos");
             }
         } catch (e) {
+            console.error("Erro durante autenticação:", e);
             if (e instanceof Error) {
                 throw e;  // Repassa o erro se já for uma instância de Error
             }
-            throw new Error("Erro de conectividade com o servidor. Tente novamente mais tarde.");
+            throw new Error("Erro de conectividade com o servidor SIGAA. Tente novamente mais tarde.");
         }
     }
 
@@ -142,11 +148,13 @@ export class Login {
     private async obterPaginaSaldoCartaoRU(cookie: string): Promise<string> {
         try {
             console.log("Buscando página de saldo do cartão RU...");
+            const postData = "formmenuadm=formmenuadm&jscook_action=" +
+                "formmenuadm_menuaaluno_menu%3AA%5D%23%7BsaldoCartao.iniciar%7D" +
+                "&javax.faces.ViewState=j_id1";
+            
             const body = await this.servicoHttp.fazerRequisicaoHttpPOST(
                 Endpoints.SALDO_RU_SIPAC,
-                "formmenuadm=formmenuadm&jscook_action=" +
-                "formmenuadm_menuaaluno_menu%3AA%5D%23%7BsaldoCartao.iniciar%7D" +
-                "&javax.faces.ViewState=j_id1",
+                postData,
                 cookie
             );
             
@@ -157,6 +165,7 @@ export class Login {
             }
             return body;
         } catch (e) {
+            console.error("Erro ao obter saldo do cartão:", e);
             if (e instanceof Error) {
                 throw e;
             }
@@ -170,9 +179,16 @@ export class Login {
     private async obterPaginaPerfilUsuario(cookie: string): Promise<string> {
         try {
             console.log("Buscando página de perfil do usuário...");
-            return await this.servicoHttp.fazerRequisicaoHttpGET(
-                Endpoints.PORTAL_DO_ALUNO_SIPAC, cookie) as string;
+            const result = await this.servicoHttp.fazerRequisicaoHttpGET(
+                Endpoints.PORTAL_DO_ALUNO_SIPAC, cookie);
+            
+            if (typeof result !== 'string') {
+                throw new Error("Resposta inesperada ao obter perfil do usuário");
+            }
+            
+            return result;
         } catch (e) {
+            console.error("Erro ao obter perfil:", e);
             throw new Error("Erro ao obter perfil do usuário. Verifique sua conexão.");
         }
     }

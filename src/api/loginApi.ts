@@ -63,26 +63,7 @@ export const loginRealUser = async (credentials: LoginCredentials): Promise<User
   }
 };
 
-// Implementação de mock para desenvolvimento em ambiente local
-export const loginWithMockData = async (credentials: LoginCredentials): Promise<UserData> => {
-  // Simular uma pequena espera para parecer um login real
-  await new Promise(resolve => setTimeout(resolve, 1000));
-  
-  // Verificar credenciais (para testes apenas)
-  if (credentials.username !== "demo" || credentials.password !== "demo") {
-    throw new Error("Usuário e/ou senha inválidos");
-  }
-  
-  // Dados simulados
-  return {
-    nomeCompleto: "Usuário de Demonstração",
-    matricula: "20230001",
-    tipoDeVinculo: "Estudante",
-    situacaoDoVinculo: "Ativo",
-    urlFoto: "https://i.pravatar.cc/150?img=3",
-    codigoCarteira: "123456789",
-    saldo: 10,
-    strQRCode: "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=123456789",
-    historicoTransacoes: []
-  };
+// Mantendo isso apenas para compatibilidade com o código existente
+export const loginWithMockData = async (): Promise<never> => {
+  throw new Error("Modo de demonstração desativado. Use suas credenciais reais do SIGAA/SIPAC.");
 };

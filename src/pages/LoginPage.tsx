@@ -11,7 +11,6 @@ import { useToast } from "@/components/ui/use-toast";
 import { Eye, EyeOff, LogIn, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Endpoints } from "@/mocks/javaClasses/Endpoints";
 
 const loginSchema = z.object({
   username: z.string().min(1, { message: "Nome de usuário é obrigatório" }),
@@ -63,7 +62,7 @@ const LoginPage = () => {
         
         // Tratamento de erros específicos da API Java
         if (errorMessage.includes("conectividade")) {
-          errorMessage = "Erro de conectividade com o servidor. Verifique sua conexão.";
+          errorMessage = "Erro de conectividade com o servidor SIGAA. Verifique sua conexão.";
         } else if (errorMessage.includes("não cadastrado")) {
           errorMessage = "Usuário não cadastrado no sistema.";
         } else if (errorMessage.includes("Senha incorreta")) {
@@ -99,16 +98,6 @@ const LoginPage = () => {
           </Alert>
         )}
         
-        {Endpoints.USE_MOCKS && (
-          <Alert className="mb-6 bg-yellow-50 border-yellow-200">
-            <AlertDescription>
-              <div className="text-yellow-700 text-sm">
-                <strong>Modo de demonstração ativo.</strong> Use "demo" como usuário e senha para testar.
-              </div>
-            </AlertDescription>
-          </Alert>
-        )}
-        
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
@@ -118,7 +107,7 @@ const LoginPage = () => {
                 <FormItem>
                   <FormLabel>Usuário</FormLabel>
                   <FormControl>
-                    <Input placeholder="Seu usuário" {...field} disabled={isLoading} />
+                    <Input placeholder="Seu usuário do SIGAA" {...field} disabled={isLoading} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -135,7 +124,7 @@ const LoginPage = () => {
                     <FormControl>
                       <Input 
                         type={showPassword ? "text" : "password"} 
-                        placeholder="Sua senha" 
+                        placeholder="Sua senha do SIGAA" 
                         {...field} 
                         disabled={isLoading}
                       />
@@ -167,11 +156,8 @@ const LoginPage = () => {
         </Form>
         
         <div className="mt-6 text-center text-gray-500 text-xs">
-          {Endpoints.USE_MOCKS ? (
-            <p>Modo de demonstração para testes</p>
-          ) : (
-            <p>Utilize suas credenciais reais do SIGAA/SIPAC</p>
-          )}
+          <p>Utilize suas credenciais reais do SIGAA/SIPAC</p>
+          <p className="mt-2 text-xs">Conectando diretamente ao servidor SIGAA/SIPAC</p>
         </div>
       </div>
     </div>

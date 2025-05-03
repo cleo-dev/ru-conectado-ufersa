@@ -1,6 +1,6 @@
 
 import { toast } from "sonner";
-import { loginRealUser, loginWithMockData } from "../api/loginApi";
+import { loginRealUser } from "../api/loginApi";
 import { Endpoints } from "../mocks/javaClasses/Endpoints";
 
 interface LoginCredentials {
@@ -27,16 +27,13 @@ export const login = async (credentials: LoginCredentials): Promise<UserData> =>
   try {
     console.log("Tentando autenticar com credenciais fornecidas");
     
-    let userData;
-    
-    // Define se usamos autenticação real ou mock
-    if (Endpoints.USE_MOCKS) {
-      // Para desenvolvimento local - usar credenciais demo/demo para testar
-      userData = await loginWithMockData(credentials);
-    } else {
-      // Usa o loginRealUser para autenticar diretamente no SIPAC/SIGAA
-      userData = await loginRealUser(credentials);
+    // Verifica se as credenciais foram fornecidas
+    if (!credentials.username || !credentials.password) {
+      throw new Error("Nome de usuário e senha são obrigatórios");
     }
+    
+    // Usa o loginRealUser para autenticar diretamente no SIPAC/SIGAA
+    const userData = await loginRealUser(credentials);
     
     // Armazena os dados do usuário no localStorage para persistência de sessão
     localStorage.setItem("user", JSON.stringify(userData));

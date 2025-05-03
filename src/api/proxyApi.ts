@@ -6,17 +6,25 @@
 // Função para fazer uma requisição GET via proxy
 export const proxyGet = async (url: string, headers: Record<string, string> = {}): Promise<Response> => {
   try {
-    // Em um ambiente de produção, isso seria uma chamada para um servidor proxy real
-    // Por enquanto, vamos simular como se estivesse funcionando
     console.log(`Fazendo requisição GET proxy para: ${url}`);
     
-    // Simula a resposta do servidor para testes
-    const mockResponse = await fetch(url, { 
-      headers,
-      mode: 'no-cors' // Tentativa de contornar CORS em ambiente de desenvolvimento
+    // Define um proxy server real para contornar CORS
+    // Em produção, isso deve apontar para um servidor proxy real
+    const proxyUrl = `/api/proxy?url=${encodeURIComponent(url)}`;
+    
+    const response = await fetch(proxyUrl, { 
+      method: 'GET',
+      headers: {
+        ...headers,
+        'X-Requested-With': 'XMLHttpRequest'
+      }
     });
     
-    return mockResponse;
+    if (!response.ok) {
+      throw new Error(`Erro HTTP: ${response.status}`);
+    }
+    
+    return response;
   } catch (error) {
     console.error("Erro no proxy GET:", error);
     throw new Error("Erro de conectividade com o servidor proxy");
@@ -30,21 +38,26 @@ export const proxyPost = async (
   headers: Record<string, string> = {}
 ): Promise<Response> => {
   try {
-    // Em um ambiente de produção, isso seria uma chamada para um servidor proxy real
     console.log(`Fazendo requisição POST proxy para: ${url}`);
     
-    // Simula a resposta do servidor para testes
-    const mockResponse = await fetch(url, {
+    // Define um proxy server real para contornar CORS
+    const proxyUrl = `/api/proxy?url=${encodeURIComponent(url)}`;
+    
+    const response = await fetch(proxyUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
+        'X-Requested-With': 'XMLHttpRequest',
         ...headers
       },
-      body,
-      mode: 'no-cors' // Tentativa de contornar CORS em ambiente de desenvolvimento
+      body
     });
     
-    return mockResponse;
+    if (!response.ok) {
+      throw new Error(`Erro HTTP: ${response.status}`);
+    }
+    
+    return response;
   } catch (error) {
     console.error("Erro no proxy POST:", error);
     throw new Error("Erro de conectividade com o servidor proxy");

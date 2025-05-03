@@ -7,6 +7,6 @@ export class Endpoints {
     public static readonly SALDO_RU_SIPAC = "https://sipac.ufopa.edu.br/sipac/portal_aluno/index.jsf";
     public static readonly PORTAL_DO_ALUNO_SIPAC = "https://sipac.ufopa.edu.br/sipac/portal_aluno/index.jsf";
     
-    // Endpoints de fallback para desenvolvimento local
-    public static readonly USE_MOCKS = true; // Altere para false em produção
+    // Configuração para produção - sem mocks
+    public static readonly USE_MOCKS = false; // Forçando o uso de credenciais reais
 }
