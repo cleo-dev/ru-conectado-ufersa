@@ -8,12 +8,15 @@ export class ServicoHttp {
 
     public async fazerRequisicaoHttpGET(url: string, cookie?: string): Promise<Response | string> {
         try {
+            // Usar uma proxy para evitar problemas de CORS
+            const proxyUrl = `/api/proxy?url=${encodeURIComponent(url)}`;
+            
             if (!cookie) {
-                return fetch(url, {
+                return fetch(proxyUrl, {
                     headers: ServicoHttp.headers
                 });
             } else {
-                const response = await fetch(url, {
+                const response = await fetch(proxyUrl, {
                     headers: {
                         ...ServicoHttp.headers,
                         'Cookie': cookie
@@ -23,13 +26,16 @@ export class ServicoHttp {
             }
         } catch (error) {
             console.error("Erro na requisição GET:", error);
-            throw error;
+            throw new Error("Erro de conectividade");
         }
     }
 
     public async fazerRequisicaoHttpPOST(url: string, postBody: string, cookie: string): Promise<string> {
         try {
-            const response = await fetch(url, {
+            // Usar uma proxy para evitar problemas de CORS
+            const proxyUrl = `/api/proxy?url=${encodeURIComponent(url)}`;
+            
+            const response = await fetch(proxyUrl, {
                 method: 'POST',
                 headers: {
                     ...ServicoHttp.headers,
@@ -40,7 +46,7 @@ export class ServicoHttp {
             return await response.text();
         } catch (error) {
             console.error("Erro na requisição POST:", error);
-            throw error;
+            throw new Error("Erro de conectividade");
         }
     }
 

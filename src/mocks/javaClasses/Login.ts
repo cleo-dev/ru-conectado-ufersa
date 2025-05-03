@@ -17,15 +17,21 @@ export class Login {
      */
     public async fazerLogin(credenciais: Credenciais) {
         try {
+            console.log("Iniciando processo de login para usuário:", credenciais.usuario);
+            
             // 1) Obter cookie de sessão 
             const cookie = await this.obterCookie();
+            console.log("Cookie obtido com sucesso");
             
             // 2) Autenticar usuário
             await this.autenticarUsuario(credenciais, cookie);
+            console.log("Autenticação realizada com sucesso");
             
             // 3) Carregar dados (páginas de saldo e perfil)
             const paginaSaldo = await this.obterPaginaSaldoCartaoRU(cookie);
+            console.log("Página de saldo carregada");
             const paginaPerfil = await this.obterPaginaPerfilUsuario(cookie);
+            console.log("Página de perfil carregada");
             
             // 4) Extrair informações das páginas
             const nomeCompleto = this.extrairCampo(ColecaoRegex.NOME_COMPLETO, paginaSaldo, "NOME COMPLETO");
@@ -37,6 +43,8 @@ export class Login {
             const saldo = parseInt(saldoStr, 10);
             const strQRCode = this.extrairCampo(ColecaoRegex.STRING_QRCODE, paginaSaldo, "QRCODE");
             const urlFoto = this.extrairCampo(ColecaoRegex.FOTO_DE_PERFIL, paginaPerfil, "URL DA FOTO");
+            
+            console.log("Dados extraídos com sucesso:", { nomeCompleto, matricula });
             
             // 5) Retornar dados do usuário
             return {
@@ -52,6 +60,14 @@ export class Login {
                 historicoTransacoes: []
             };
         } catch (erro) {
+            console.error("Erro durante o processo de login:", erro);
+            
+            // Melhorar mensagens de erro para o usuário
+            if (erro instanceof Error) {
+                if (erro.message.includes("Campo") && erro.message.includes("não encontrado")) {
+                    throw new Error("Erro ao extrair dados do perfil. O formato da página pode ter mudado.");
+                }
+            }
             throw erro;
         }
     }
@@ -73,20 +89,24 @@ export class Login {
      */
     private async obterCookie(): Promise<string> {
         try {
+            console.log("Tentando obter cookie de sessão...");
             const response = await this.servicoHttp.fazerRequisicaoHttpGET(Endpoints.PAGINA_INICIAL_SIPAC);
             
             // Verificamos se a resposta é uma instância de Response antes de acessar headers
             if (!(response instanceof Response)) {
+                console.error("Resposta não é do tipo Response:", response);
                 throw new Error("Resposta inesperada ao obter cookie");
             }
             
             const cookies = response.headers.get('Set-Cookie');
             if (!cookies) {
+                console.error("Header Set-Cookie ausente na resposta");
                 throw new Error("Header Set-Cookie ausente");
             }
             return cookies.substring(0, cookies.indexOf(';'));
         } catch (e) {
-            throw new Error("Erro de conectividade");
+            console.error("Erro ao obter cookie:", e);
+            throw new Error("Erro de conectividade com o servidor. Verifique sua conexão ou se o servidor SIPAC está disponível.");
         }
     }
 
@@ -95,6 +115,7 @@ export class Login {
      */
     private async autenticarUsuario(credenciais: Credenciais, cookie: string): Promise<void> {
         try {
+            console.log("Tentando autenticar usuário...");
             const body = await this.servicoHttp.fazerRequisicaoHttpPOST(
                 Endpoints.LOGON_SIPAC + cookie.toLowerCase(),
                 `width=1920&height=1080&login=${credenciais.usuario}&senha=${credenciais.senha}`,
@@ -111,7 +132,7 @@ export class Login {
             if (e instanceof Error) {
                 throw e;  // Repassa o erro se já for uma instância de Error
             }
-            throw new Error("Erro de conectividade");
+            throw new Error("Erro de conectividade com o servidor. Tente novamente mais tarde.");
         }
     }
 
@@ -120,6 +141,7 @@ export class Login {
      */
     private async obterPaginaSaldoCartaoRU(cookie: string): Promise<string> {
         try {
+            console.log("Buscando página de saldo do cartão RU...");
             const body = await this.servicoHttp.fazerRequisicaoHttpPOST(
                 Endpoints.SALDO_RU_SIPAC,
                 "formmenuadm=formmenuadm&jscook_action=" +
@@ -138,7 +160,7 @@ export class Login {
             if (e instanceof Error) {
                 throw e;
             }
-            throw new Error("Erro de conectividade");
+            throw new Error("Erro ao obter informações do cartão RU. Verifique sua conexão.");
         }
     }
 
@@ -147,10 +169,11 @@ export class Login {
      */
     private async obterPaginaPerfilUsuario(cookie: string): Promise<string> {
         try {
+            console.log("Buscando página de perfil do usuário...");
             return await this.servicoHttp.fazerRequisicaoHttpGET(
                 Endpoints.PORTAL_DO_ALUNO_SIPAC, cookie) as string;
         } catch (e) {
-            throw new Error("Erro de conectividade");
+            throw new Error("Erro ao obter perfil do usuário. Verifique sua conexão.");
         }
     }
 }

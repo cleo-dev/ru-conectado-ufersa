@@ -8,9 +8,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
-import { Eye, EyeOff, LogIn } from "lucide-react";
+import { Eye, EyeOff, LogIn, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Endpoints } from "@/mocks/javaClasses/Endpoints";
 
 const loginSchema = z.object({
   username: z.string().min(1, { message: "Nome de usuário é obrigatório" }),
@@ -91,8 +92,19 @@ const LoginPage = () => {
         
         {loginError && (
           <Alert variant="destructive" className="mb-6">
+            <AlertTriangle className="h-4 w-4 mr-2" />
             <AlertDescription>
               {loginError}
+            </AlertDescription>
+          </Alert>
+        )}
+        
+        {Endpoints.USE_MOCKS && (
+          <Alert className="mb-6 bg-yellow-50 border-yellow-200">
+            <AlertDescription>
+              <div className="text-yellow-700 text-sm">
+                <strong>Modo de demonstração ativo.</strong> Use "demo" como usuário e senha para testar.
+              </div>
             </AlertDescription>
           </Alert>
         )}
@@ -155,7 +167,11 @@ const LoginPage = () => {
         </Form>
         
         <div className="mt-6 text-center text-gray-500 text-xs">
-          <p>Utilize suas credenciais reais do SIGAA/SIPAC</p>
+          {Endpoints.USE_MOCKS ? (
+            <p>Modo de demonstração para testes</p>
+          ) : (
+            <p>Utilize suas credenciais reais do SIGAA/SIPAC</p>
+          )}
         </div>
       </div>
     </div>
