@@ -8,9 +8,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
-import { Eye, EyeOff, LogIn, AlertTriangle } from "lucide-react";
+import { Eye, EyeOff, LogIn, AlertTriangle, Info } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Endpoints } from "@/mocks/javaClasses/Endpoints";
 
 const loginSchema = z.object({
   username: z.string().min(1, { message: "Nome de usuário é obrigatório" }),
@@ -62,7 +63,7 @@ const LoginPage = () => {
         
         // Tratamento de erros específicos da API Java
         if (errorMessage.includes("conectividade")) {
-          errorMessage = "Erro de conectividade com o servidor SIGAA. Verifique sua conexão.";
+          errorMessage = "Erro de conectividade com o servidor SIGAA/SIPAC. Verifique sua conexão ou tente o modo de demonstração.";
         } else if (errorMessage.includes("não cadastrado")) {
           errorMessage = "Usuário não cadastrado no sistema.";
         } else if (errorMessage.includes("Senha incorreta")) {
@@ -81,6 +82,14 @@ const LoginPage = () => {
     }
   };
 
+  const handleDemoLogin = () => {
+    form.setValue("username", "demo");
+    form.setValue("password", "demo");
+    
+    // Submeter o formulário com as credenciais de demo
+    form.handleSubmit(onSubmit)();
+  };
+
   return (
     <div className="min-h-screen bg-ru-lightGray flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
@@ -94,6 +103,15 @@ const LoginPage = () => {
             <AlertTriangle className="h-4 w-4 mr-2" />
             <AlertDescription>
               {loginError}
+            </AlertDescription>
+          </Alert>
+        )}
+        
+        {Endpoints.USE_MOCKS && (
+          <Alert className="mb-6">
+            <Info className="h-4 w-4 mr-2" />
+            <AlertDescription>
+              Problemas com CORS? Use o modo de demonstração com demo/demo.
             </AlertDescription>
           </Alert>
         )}
@@ -152,12 +170,26 @@ const LoginPage = () => {
               {isLoading ? "Autenticando..." : "Entrar"} 
               {!isLoading && <LogIn className="h-4 w-4" />}
             </Button>
+            
+            {Endpoints.USE_MOCKS && (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full mt-4"
+                onClick={handleDemoLogin}
+                disabled={isLoading}
+              >
+                Usar Modo de Demonstração
+              </Button>
+            )}
           </form>
         </Form>
         
         <div className="mt-6 text-center text-gray-500 text-xs">
           <p>Utilize suas credenciais reais do SIGAA/SIPAC</p>
-          <p className="mt-2 text-xs">Conectando diretamente ao servidor SIGAA/SIPAC</p>
+          {Endpoints.USE_MOCKS && (
+            <p className="mt-2 text-xs">Ou use demo/demo para testar sem conexão real</p>
+          )}
         </div>
       </div>
     </div>

@@ -8,16 +8,16 @@ export const proxyGet = async (url: string, headers: Record<string, string> = {}
   try {
     console.log(`Fazendo requisição GET proxy para: ${url}`);
     
-    // Define um proxy server real para contornar CORS
-    // Em produção, isso deve apontar para um servidor proxy real
-    const proxyUrl = `/api/proxy?url=${encodeURIComponent(url)}`;
-    
-    const response = await fetch(proxyUrl, { 
+    // Em um ambiente de desenvolvimento, usamos um proxy fictício
+    // Em produção, isso seria um servidor proxy real
+    const response = await fetch(url, { 
       method: 'GET',
       headers: {
         ...headers,
         'X-Requested-With': 'XMLHttpRequest'
-      }
+      },
+      // Importante: habilita o envio e recebimento de cookies
+      credentials: 'include'
     });
     
     if (!response.ok) {
@@ -28,7 +28,7 @@ export const proxyGet = async (url: string, headers: Record<string, string> = {}
     return response;
   } catch (error) {
     console.error("Erro no proxy GET:", error);
-    throw new Error("Erro de conectividade com o servidor proxy. Verifique se o servidor está disponível ou se há firewall bloqueando conexões.");
+    throw new Error("Erro de conectividade com o servidor proxy. O SIPAC/SIGAA está indisponível ou bloqueado por CORS. Use o modo de demonstração.");
   }
 };
 
@@ -41,17 +41,16 @@ export const proxyPost = async (
   try {
     console.log(`Fazendo requisição POST proxy para: ${url}`);
     
-    // Define um proxy server real para contornar CORS
-    const proxyUrl = `/api/proxy?url=${encodeURIComponent(url)}`;
-    
-    const response = await fetch(proxyUrl, {
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
         'X-Requested-With': 'XMLHttpRequest',
         ...headers
       },
-      body
+      body,
+      // Importante: habilita o envio e recebimento de cookies
+      credentials: 'include'
     });
     
     if (!response.ok) {
@@ -62,6 +61,6 @@ export const proxyPost = async (
     return response;
   } catch (error) {
     console.error("Erro no proxy POST:", error);
-    throw new Error("Erro de conectividade com o servidor proxy. Verifique se o servidor está disponível ou se há firewall bloqueando conexões.");
+    throw new Error("Erro de conectividade com o servidor proxy. O SIPAC/SIGAA está indisponível ou bloqueado por CORS. Use o modo de demonstração.");
   }
 };
