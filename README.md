@@ -1,73 +1,48 @@
-# Welcome to your Lovable project
+# RU Conectado
 
-## Project info
+Protótipo web (mobile-first) de uma carteira digital para o Restaurante Universitário: login, cartão com saldo e QR Code, cardápio de almoço e jantar e perfil do estudante.
 
-**URL**: https://lovable.dev/projects/d2805224-a039-4c73-8509-65d85a27876d
+O front-end usa dados simulados (mocks), então roda sem nenhum backend. A pasta `ru-sipac-api-main/` contém a API em Java que faz login no SIPAC e raspa saldo, perfil e histórico do cartão do RU (a mesma base do repositório [api-sipac-ufopa](https://github.com/cleo-dev/api-sipac-ufopa)).
 
-## How can I edit this code?
+## Funcionalidades
 
-There are several ways of editing your application.
+- Login com rotas protegidas (`AuthContext` + `ProtectedRoute`)
+- Cartão do RU com saldo e QR Code
+- Cardápio do dia (almoço / jantar)
+- Perfil do usuário
+- Navegação inferior estilo app
 
-**Use Lovable**
+## Stack
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/d2805224-a039-4c73-8509-65d85a27876d) and start prompting.
+React 18 + TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, React Router. API auxiliar em Java 17 (Maven).
 
-Changes made via Lovable will be committed automatically to this repo.
+## Como rodar
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Usuários de teste (somente nos mocks, `src/mocks/server.ts`):
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+| Usuário | Senha |
+|---|---|
+| `admin` | `admin` |
+| `aluno` | `aluno` |
+| `professor` | `professor` |
 
-**Use GitHub Codespaces**
+## Estrutura
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```text
+src/
+├── pages/          # Login, Cartão, Cardápio, Perfil
+├── components/     # BottomNav, ProtectedRoute e componentes shadcn/ui
+├── context/        # AuthContext
+├── mocks/, data/   # dados simulados
+└── services/, api/ # camada de acesso (mock / proxy da API Java)
+ru-sipac-api-main/  # API Java de raspagem do SIPAC
+```
 
-## What technologies are used for this project?
+## Status
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/d2805224-a039-4c73-8509-65d85a27876d) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Protótipo de interface. Projeto iniciado com o Lovable e ajustado manualmente.

@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# Segredos e arquivos locais
+.env
+*.pem
+*.key
+.claude/
+CLAUDE.md
+
+# API Java
+ru-sipac-api-main/target/
+page_*.html
+*.iml
